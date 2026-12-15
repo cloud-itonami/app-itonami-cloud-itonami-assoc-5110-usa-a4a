@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-assoc-5110-usa-a4a
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.a4apassengerairtransportrules.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-assoc-5110-usa-a4a")
+  (:iri-base "https://itonami.cloud/ns/a4a-passenger-air-transport-rules#")
+
+  (class :a4a-passenger-air-transport-rules/AirCarrierMember
+    (:extends [:kotoba/Resource])
+    (:implements [:a4a-passenger-air-transport-rules/DomainGovernedArtifact])
+    (:primary-key :a4a-passenger-air-transport-rules/entityId)
+    (:required [:a4a-passenger-air-transport-rules/entityId :a4a-passenger-air-transport-rules/carrierCode :a4a-passenger-air-transport-rules/legalEntityName :a4a-passenger-air-transport-rules/membershipTier :a4a-passenger-air-transport-rules/registrationDate :a4a-passenger-air-transport-rules/activeStatus])
+    (:invariant "activeStatus must be false before any tier change; every tier transition must produce an AuditLedgerEntry with eventCategory 'membership-cha")
+    (:meaning "Enforces that an AirCarrierMember cannot hold more than one active membership tier simultaneously and that membership status transitions are"))
+
+  (class :a4a-passenger-air-transport-rules/IndustryRule
+    (:extends [:kotoba/Resource])
+    (:implements [:a4a-passenger-air-transport-rules/DomainGovernedArtifact])
+    (:primary-key :a4a-passenger-air-transport-rules/entityId)
+    (:required [:a4a-passenger-air-transport-rules/entityId :a4a-passenger-air-transport-rules/ruleCode :a4a-passenger-air-transport-rules/ruleTitle :a4a-passenger-air-transport-rules/ruleCategory :a4a-passenger-air-transport-rules/effectiveDate :a4a-passenger-air-transport-rules/revisionCount :a4a-passenger-air-transport-rules/isMandatory])
+    (:invariant "After effectiveDate is set, ruleCode, ruleTitle, and ruleCategory are frozen; revisionCount increments on any amendment.")
+    (:meaning "Guarantees that once an IndustryRule reaches effectiveDate, its core fields (ruleCode, ruleTitle, ruleCategory) cannot be modified — only ne"))
+
+  (class :a4a-passenger-air-transport-rules/ComplianceObligation
+    (:extends [:kotoba/Resource])
+    (:implements [:a4a-passenger-air-transport-rules/DomainGovernedArtifact])
+    (:primary-key :a4a-passenger-air-transport-rules/entityId)
+    (:required [:a4a-passenger-air-transport-rules/entityId :a4a-passenger-air-transport-rules/obligationCode :a4a-passenger-air-transport-rules/description :a4a-passenger-air-transport-rules/dueDate :a4a-passenger-air-transport-rules/complianceScore :a4a-passenger-air-transport-rules/isFulfilled])
+    (:invariant "isFulfilled == true implies complianceScore >= 1.0 AND at least one AuditLedgerEntry with eventCategory 'compliance-verification' exists for")
+    (:meaning "Ensures that a ComplianceObligation cannot be marked fulfilled unless its complianceScore is at least 1.0 and a corresponding audit entry ex"))
+
+  (class :a4a-passenger-air-transport-rules/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:a4a-passenger-air-transport-rules/DomainGovernedArtifact])
+    (:primary-key :a4a-passenger-air-transport-rules/entityId)
+    (:required [:a4a-passenger-air-transport-rules/entityId :a4a-passenger-air-transport-rules/eventTimestamp :a4a-passenger-air-transport-rules/eventCategory :a4a-passenger-air-transport-rules/sourceAuthority :a4a-passenger-air-transport-rules/ledgerHash :a4a-passenger-air-transport-rules/chainIndex])
+    (:invariant "For every AuditLedgerEntry, chainIndex == previousEntry.chainIndex + 1 and ledgerHash must be a valid hash of the entry content concatenated")
+    (:meaning "Maintains the tamper-evident integrity of the audit ledger by enforcing sequential chain indexing and hash linkage."))
+
+  (class :a4a-passenger-air-transport-rules/AssociationGovernanceBody
+    (:extends [:kotoba/Resource])
+    (:implements [:a4a-passenger-air-transport-rules/DomainGovernedArtifact])
+    (:primary-key :a4a-passenger-air-transport-rules/entityId)
+    (:required [:a4a-passenger-air-transport-rules/entityId :a4a-passenger-air-transport-rules/bodyName :a4a-passenger-air-transport-rules/charteredDate :a4a-passenger-air-transport-rules/memberCount :a4a-passenger-air-transport-rules/quorumThreshold])
+    (:invariant "Any action that produces an IndustryRule issuance or amendment must be authorized by a governance body where active member count >= quorumTh")
+    (:meaning "Prevents any AssociationGovernanceBody from issuing or amending an IndustryRule without meeting the quorum threshold."))
+
+  (class :a4a-passenger-air-transport-rules/RegulatoryStandard
+    (:extends [:kotoba/Resource])
+    (:implements [:a4a-passenger-air-transport-rules/DomainGovernedArtifact])
+    (:primary-key :a4a-passenger-air-transport-rules/entityId)
+    (:required [:a4a-passenger-air-transport-rules/entityId :a4a-passenger-air-transport-rules/standardCode :a4a-passenger-air-transport-rules/issuingAuthority :a4a-passenger-air-transport-rules/jurisdiction :a4a-passenger-air-transport-rules/lastUpdated :a4a-passenger-air-transport-rules/crossReferenceCount])
+    (:invariant "crossReferenceCount must equal the count of IndustryRule-to-RegulatoryStandard links where this standard is the toObject.")
+    (:meaning "Ensures that the crossReferenceCount on a RegulatoryStandard accurately reflects the number of IndustryRules that reference it."))
+
+  (relation :a4a-passenger-air-transport-rules/carrierSubjectToRule
+    (:from :a4a-passenger-air-transport-rules/AirCarrierMember)
+    (:to :a4a-passenger-air-transport-rules/IndustryRule)
+    (:foreign-key :a4a-passenger-air-transport-rules/entityId))
+
+  (relation :a4a-passenger-air-transport-rules/ruleGeneratesObligation
+    (:from :a4a-passenger-air-transport-rules/IndustryRule)
+    (:to :a4a-passenger-air-transport-rules/ComplianceObligation)
+    (:foreign-key :a4a-passenger-air-transport-rules/entityId))
+
+  (relation :a4a-passenger-air-transport-rules/obligationAuditedBy
+    (:from :a4a-passenger-air-transport-rules/ComplianceObligation)
+    (:to :a4a-passenger-air-transport-rules/AuditLedgerEntry)
+    (:foreign-key :a4a-passenger-air-transport-rules/entityId))
+
+  (relation :a4a-passenger-air-transport-rules/governanceBodyIssuesRule
+    (:from :a4a-passenger-air-transport-rules/AssociationGovernanceBody)
+    (:to :a4a-passenger-air-transport-rules/IndustryRule)
+    (:foreign-key :a4a-passenger-air-transport-rules/entityId))
+
+  (relation :a4a-passenger-air-transport-rules/ruleReferencesStandard
+    (:from :a4a-passenger-air-transport-rules/IndustryRule)
+    (:to :a4a-passenger-air-transport-rules/RegulatoryStandard)
+    (:foreign-key :a4a-passenger-air-transport-rules/entityId))
+
+  (action :a4a-passenger-air-transport-rules/register-carrier-member
+    (:target :a4a-passenger-air-transport-rules/AirCarrierMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new US air carrier as an association member of Airlines for America (A4A), assigning a carrier code and setting initial membership tier."))
+
+  (action :a4a-passenger-air-transport-rules/publish-industry-rule
+    (:target :a4a-passenger-air-transport-rules/IndustryRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Publishes a new industry rule or standard under Airlines for America (A4A), assigning a rule code, category, and effective date."))
+
+  (action :a4a-passenger-air-transport-rules/record-compliance-verification
+    (:target :a4a-passenger-air-transport-rules/ComplianceObligation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a compliance verification event for an obligation, updating the compliance score and fulfillment status."))
+
+  (action :a4a-passenger-air-transport-rules/append-audit-ledger-entry
+    (:target :a4a-passenger-air-transport-rules/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new immutable entry to the audit ledger, computing the chain index and ledger hash for tamper-evident recording."))
+
+  (action :a4a-passenger-air-transport-rules/charter-governance-body
+    (:target :a4a-passenger-air-transport-rules/AssociationGovernanceBody)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Chartered a new governance body within Airlines for America (A4A), setting its name, member count, and quorum threshold."))
+
+  (action :a4a-passenger-air-transport-rules/cross-reference-regulatory-standard
+    (:target :a4a-passenger-air-transport-rules/RegulatoryStandard)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Links an external regulatory standard (FAA, DOT, ICAO) to an A4A industry rule, incrementing the cross-reference count."))
+
+)
