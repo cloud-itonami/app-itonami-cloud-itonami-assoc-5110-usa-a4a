@@ -1,23 +1,16 @@
-export {
-  appendAuditLedgerEntry,
-  charterGovernanceBody,
-  crossReferenceRegulatoryStandard,
-  publishIndustryRule,
-  recordComplianceVerification,
-  registerCarrierMember,
-} from './ontology/actions.js';
+export { confirmTaxonomyScheme, recordCrosswalkEdge, registerConceptNode } from './ontology/actions.js';
 export * as $Actions from './ontology/actions.js';
 export {} from './ontology/agents.js';
 export * as $Agents from './ontology/agents.js';
 export { DomainGovernedArtifact } from './ontology/interfaces.js';
 export * as $Interfaces from './ontology/interfaces.js';
 export {
-  AirCarrierMember,
-  AssociationGovernanceBody,
-  AuditLedgerEntry,
-  ComplianceObligation,
-  IndustryRule,
-  RegulatoryStandard,
+  Assoc5110UsaA4AconceptNode,
+  Assoc5110UsaA4AcrosswalkEdge,
+  Assoc5110UsaA4Areceipt,
+  Assoc5110UsaA4AschemeEntry,
+  RepositoryAnchor,
+  BunruiTaikeiScheme,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';
